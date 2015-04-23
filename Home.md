@@ -67,7 +67,7 @@ You have to put it, together with the GPG key name in ```servers``` and ```profi
         <gpg.keyname>12341234</gpg.keyname>
       </properties>
     </profile>
-  <profiles>
+  </profiles>
 </settings>
 ```
 
