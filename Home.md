@@ -4,7 +4,13 @@ Notes to myself.
 
 This is one-time configuration process. Do it once and never bother any more.
 
-Get your GPG key name. You have to have ```gpg``` installed, run it by executing ```gpg --list-secret-keys```. It will output with something like:
+Get your GPG key name. You have to have ```gpg``` installed, run it by executing:
+
+```plain
+$ gpg --list-secret-keys
+```
+
+It will output with something like:
 
 ```plain
 /home/user/.gnupg/secring.gpg
