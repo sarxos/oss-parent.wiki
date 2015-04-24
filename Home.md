@@ -1,4 +1,4 @@
-Notes to myself.
+Notes for myself.
 
 ## Smooth Release Process
 
