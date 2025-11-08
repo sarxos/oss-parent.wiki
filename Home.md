@@ -7,7 +7,7 @@ This is one-time configuration process. Do it once and never bother any more.
 Get your GPG key name. You have to have ```gpg``` installed, run it by executing:
 
 ```plain
-$ gpg --list-secret-keys
+$ gpg --list-secret-keys --keyid-format LONG
 ```
 
 It will output with something like:
