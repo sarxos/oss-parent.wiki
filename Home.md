@@ -82,7 +82,6 @@ Put it in your ```~/.m2/settings.xml```. The complete file should looks somethin
     </profile>
   </profiles>
 </settings>
-~              
 ```
 
 Put below script in your ```~/bin/mvn-release.sh``` (you can also create alias):
