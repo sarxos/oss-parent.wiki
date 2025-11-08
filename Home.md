@@ -1,67 +1,74 @@
 Notes for myself.
 
-## Smooth Release Process
+## Release Process
 
 This is one-time configuration process. Do it once and never bother any more.
 
 Get your GPG key name. You have to have ```gpg``` installed, run it by executing:
 
 ```plain
-$ gpg --list-secret-keys --keyid-format LONG
+$ gpg --list-secret-keys
 ```
 
 It will output with something like:
 
 ```plain
-/home/user/.gnupg/secring.gpg
+/home/user/.gnupg/pubring.gpg
 -------------------------------
-sec   1020D/12341234 2012-07-10
-uid                  User Name (whoami) <some@email.com>
-ssb   1020g/99999999 2012-07-10
+sec   dsa1234 2011-08-21 [SCA]
+      12349076A498328346438FB426D8763512345123
+uid           [ultimate] John Doe (johny) <johndoe@mail.com>
+uid           [ultimate] John Doe (j.doe) <john.doe@company.com>
+ssb   elg1024 2011-08-21 [E]
+ssb   rsa2048 2011-08-21 [S]
 ```
 
-Note your ```gpg.keyname``` which is part of ```sec``` attribute (the ```12341234``` from the example above).
+Note the long part, `12349076A498328346438FB426D8763512345123` form the example above.
 
-Now, create master Maven password by executing (change ```your.password``` to the password you are using):
-
-```plain
-mvn --encrypt-master-password <your.password>
-```
-
-This will output with something like (this is you master password, encrypted):
-
-```plain
-{pKZrbnouDLAHJZmAdMoJCFh5JPprIs95C/TJsDbUR50=}
-```
-
-You have to put it in ```~/.m2/settings-security.xml```, for the example above it should contain:
+Put it in your ```~/.m2/settings.xml``` file:
 
 ```xml
-<settingsSecurity>
-  <master>{pKZrbnouDLAHJZmAdMoJCFh5JPprIs95C/TJsDbUR50=}</master>
-</settingsSecurity>
+<settings>
+  <profiles>
+    <profile>
+      <activation>
+        <activeByDefault>true</activeByDefault>
+      </activation>
+      <properties>
+        <gpg.keyname>12349076A498328346438FB426D8763512345123</gpg.keyname>
+      </properties>
+    </profile>
+  </profiles>
+</settings>
 ```
 
-Now you can start encrypting your own passwords. Do that with your GPG password (your secret key password, not master password for Maven crypt engine).
+A user token from Maven Central is also required.
 
-```plain
-$ mvn --encrypt-password <your.gpg.password>
-```
+Go to https://central.sonatype.com and login.
 
-It will again output something like:
+Go to https://central.sonatype.com/usertoken and add new token.
 
-```plain
-{cpadvnkwSxwH+1HkmKm6C/zjZpGh2MFLVg7HfOARkVc=}
-```
+Token will be displayed only once, so make sure to note it (this is a pair of username + password).
 
-You have to put it, together with the GPG key name in ```servers``` and ```profiles``` sections of your ```~/.m2/settings.xml``` file:
+Put it in your ```~/.m2/settings.xml```. The complete file should looks something like this:
 
 ```xml
 <settings>
   <servers>
     <server>
-      <id>12341234</id>
-      <passphrase>{cpadvnkwSxwH+1HkmKm6C/zjZpGh2MFLVg7HfOARkVc=}</passphrase>
+      <id>sonatype-nexus-snapshots</id>
+      <username>TOKEN_USER_NAME</username>
+      <password>TOKEN_PASSWORD</password>
+    </server>
+    <server>
+      <id>sonatype-nexus-staging</id>
+      <username>TOKEN_USER_NAME</username>
+      <password>TOKEN_PASSWORD</password>
+    </server>
+    <server>
+      <id>central</id>
+      <username>TOKEN_USER_NAME</username>
+      <password>TOKEN_PASSWORD</password>
     </server>
   </servers>
   <profiles>
@@ -70,22 +77,25 @@ You have to put it, together with the GPG key name in ```servers``` and ```profi
         <activeByDefault>true</activeByDefault>
       </activation>
       <properties>
-        <gpg.keyname>12341234</gpg.keyname>
+        <gpg.keyname>12349076A498328346438FB426D8763512345123</gpg.keyname>
       </properties>
     </profile>
   </profiles>
 </settings>
+~              
 ```
 
 Put below script in your ```~/bin/mvn-release.sh``` (you can also create alias):
 
 ```plain
 #!/bin/bash
-mvn clean release:prepare release:perform -P release
+mvn release:prepare -P release && git fetch && git rebase origin/master
+mvn release:perform -P release && git fetch && git rebase origin/master
 ```
 
 Do ```chmod +x ~/bin/mvn-release.sh``` so you can run it.
 
+Make sure `~/bin` is in the `$PATH`.
 
 From now on, whenever you need to release new version, go to the project folder where the POM file is located and execute:
 
